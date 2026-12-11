@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aladdin365 Signature Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #F2F8FC;
+    --card: #FFFFFF;
+    --ink: #10172A;
+    --muted: #5E6B78;
+    --line: #D6E6F0;
+    --brand: #2D3A8D;
+    --accent: #49C2EA;
+    --button: #2D3A8D;
+    --button-hover: #222C6E;
+    --ok: #0B7A4B;
+    --err: #C0262D;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #0E141B; --card: #161E27; --ink: #E8EEF4; --muted: #9DAAB6;
+      --line: #273441; --brand: #8D9BFF; --ok: #5BD69E; --err: #FF7B80;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0E141B; --card: #161E27; --ink: #E8EEF4; --muted: #9DAAB6;
+    --line: #273441; --brand: #8D9BFF; --ok: #5BD69E; --err: #FF7B80;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.55 "Poppins", "Segoe UI", Helvetica, Arial, sans-serif;
+  }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 16px 56px; }
+  h1 { font-size: 1.7rem; font-weight: 600; line-height: 1.2; margin: 0 0 6px; }
+  h1 span { color: var(--brand); }
+  .lead { color: var(--muted); margin: 0 0 24px; }
+  h2 { font-size: 1.05rem; font-weight: 600; margin: 0 0 14px; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px; margin-bottom: 20px; }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; }
+  @media (max-width: 620px) { .fields { grid-template-columns: 1fr; } }
+  label { display: block; font-size: 0.85rem; font-weight: 500; margin-bottom: 6px; }
+  input {
+    width: 100%; font: inherit; font-size: 0.95rem; color: var(--ink);
+    background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px;
+  }
+  input:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  input[aria-invalid="true"] { border-color: var(--err); }
+  .err-msg { color: var(--err); font-size: 0.78rem; min-height: 1.2em; margin-top: 4px; }
+
+  .preview-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .preview-top h2 { margin: 0; }
+  .buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+  button { font: inherit; font-size: 0.9rem; font-weight: 500; border-radius: 8px; padding: 10px 16px; cursor: pointer; }
+  .btn-main { background: var(--button); color: #FFFFFF; border: 1px solid var(--button); }
+  .btn-main:hover { background: var(--button-hover); }
+  .btn-ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .btn-ghost:hover { border-color: var(--brand); }
+  .stage { background: #FFFFFF; border: 1px solid var(--line); border-radius: 10px; padding: 20px; overflow-x: auto; }
+  .status { font-size: 0.85rem; min-height: 1.3em; margin-top: 10px; }
+  .status.ok { color: var(--ok); }
+  .status.err { color: var(--err); }
+
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 22px; margin-bottom: 10px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details ol { padding-left: 1.2em; margin: 12px 0 4px; }
+  details li { margin-bottom: 6px; }
+  code { font-size: 0.85em; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; word-break: break-all; }
+  .note { color: var(--muted); font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1><span>Aladdin365</span> email signature</h1>
+  <p class="lead">Enter your details, check the preview, then copy your signature into Gmail or Outlook.</p>
+
+  <section class="card" aria-labelledby="h-details">
+    <h2 id="h-details">Your details</h2>
+    <div class="fields">
+      <div>
+        <label for="name">Employee name</label>
+        <input id="name" type="text" autocomplete="name" placeholder="e.g. Priya Raman">
+        <div class="err-msg" id="name-err"></div>
+      </div>
+      <div>
+        <label for="designation">Designation</label>
+        <input id="designation" type="text" autocomplete="organization-title" placeholder="e.g. Marketing Manager">
+        <div class="err-msg" id="designation-err"></div>
+      </div>
+      <div>
+        <label for="phone">Mobile number</label>
+        <input id="phone" type="tel" autocomplete="tel" placeholder="e.g. +91 98765 43210">
+        <div class="err-msg" id="phone-err"></div>
+      </div>
+      <div>
+        <label for="email">Work email</label>
+        <input id="email" type="email" autocomplete="email" placeholder="e.g. priya@aladdin365.com">
+        <div class="err-msg" id="email-err"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-preview">
+    <div class="preview-top">
+      <h2 id="h-preview">Live preview</h2>
+      <div class="buttons">
+        <button class="btn-main" id="copy-sig" type="button">Copy signature</button>
+        <button class="btn-ghost" id="copy-html" type="button">Copy HTML code</button>
+        <button class="btn-ghost" id="clear" type="button">Clear</button>
+      </div>
+    </div>
+    <div class="stage"><div id="preview"></div></div>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+  </section>
+
+  <details>
+    <summary>Add it to Gmail</summary>
+    <ol>
+      <li>Click <strong>Copy signature</strong>.</li>
+      <li>In Gmail, open <strong>Settings → See all settings → General → Signature</strong>.</li>
+      <li>Click <strong>Create new</strong>, name it, click in the editor and paste (Ctrl + V / ⌘ + V).</li>
+      <li>Choose it under <strong>Signature defaults</strong>, then click <strong>Save changes</strong> at the bottom.</li>
+    </ol>
+  </details>
+  <details>
+    <summary>Add it to Outlook</summary>
+    <ol>
+      <li><strong>Outlook on the web / new Outlook:</strong> Settings → Account → Signatures → New signature, paste, Save.</li>
+      <li><strong>Classic Outlook (Windows):</strong> File → Options → Mail → Signatures → New, paste, OK.</li>
+      <li>If the layout breaks on paste, click <strong>Copy HTML code</strong> and have IT install it as an <code>.htm</code> signature.</li>
+    </ol>
+  </details>
+  <details>
+    <summary>Image hosting (admin)</summary>
+    <p class="note">The copied signature loads its images from <code id="base-url"></code>. Keep the <code>assets</code> folder deployed at that address, or emails will show broken images.</p>
+  </details>
+</main>
+
+<script>
+/* ===================== SETTINGS ===================== */
+const CONFIG = {
+  // Public HTTPS folder holding the signature images (must end with "/").
+  // Leave empty to use the /assets folder of the site this page is hosted on (e.g. your Vercel URL).
+  IMAGE_BASE_URL: "",
+  WEBSITE_URL: "https://www.aladdin365.com",
+  WEBSITE_TEXT: "www.aladdin365.com",
+  FACEBOOK: "https://www.facebook.com/profile.php?id=100077367064584",
+  INSTAGRAM: "https://www.instagram.com/_aladdin365/",
+  LINKEDIN: "https://www.linkedin.com/company/aladdin365/"
+};
+const IMAGE_FILES = { logo: "logo.png", facebook: "facebook.png", instagram: "instagram.png", linkedin: "linkedin.png" };
+// Images for the on-page preview only. The copied signature always uses IMAGE_BASE_URL.
+const PREVIEW_IMAGES = /*PREVIEW*/{ logo: "assets/logo.png", facebook: "assets/facebook.png", instagram: "assets/instagram.png", linkedin: "assets/linkedin.png" }/*END*/;
+/* ==================================================== */
+
+const COLORS = { text: "#040707", blue: "#2D3A8D", cyan: "#49C2EA", divider: "#ADDDF3", grey: "#818181", greyLine: "#B7B6B6" };
+const FONT_LIGHT = "Poppins,'Segoe UI Light','Segoe UI',Helvetica,Arial,sans-serif";
+const FONT = "Poppins,'Segoe UI',Helvetica,Arial,sans-serif";
+
+const el = id => document.getElementById(id);
+const inputs = { name: el("name"), designation: el("designation"), phone: el("phone"), email: el("email") };
+const STORAGE_KEY = "aladdin365-signature";
+let touched = {};
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function imageBaseUrl() {
+  if (CONFIG.IMAGE_BASE_URL) return CONFIG.IMAGE_BASE_URL;
+  return new URL("assets/", window.location.href).href;
+}
+
+function hostedImages() {
+  const base = imageBaseUrl();
+  const images = {};
+  for (const key in IMAGE_FILES) images[key] = base + IMAGE_FILES[key];
+  return images;
+}
+
+/* Email-safe signature: nested tables, inline CSS, 640 x 160 px. */
+function buildSignature(data, img) {
+  const name = data.name ? escapeHtml(data.name) : "[Employee Name]";
+  const designation = data.designation ? escapeHtml(data.designation) : "[Designation]";
+  const phone = data.phone ? escapeHtml(data.phone) : "[Phone Number]";
+  const email = data.email ? escapeHtml(data.email) : "[Work Email]";
+
+  const spacer = "font-size:0;line-height:0;mso-line-height-rule:exactly;";
+  const body = `font-family:${FONT_LIGHT};font-size:16px;line-height:19px;font-weight:300;color:${COLORS.text};mso-line-height-rule:exactly;white-space:nowrap;`;
+  const link = `color:${COLORS.text};text-decoration:none;font-weight:300;`;
+
+  const phoneHtml = data.phone ? `<a href="tel:${data.phone.replace(/[^\d+]/g, "")}" style="${link}">${phone}</a>` : phone;
+  const emailHtml = data.email ? `<a href="mailto:${email}" style="${link}">${email}</a>` : email;
+
+  const icon = (href, src, alt) =>
+    `<td valign="middle" style="padding:0;"><a href="${href}" target="_blank" style="text-decoration:none;"><img src="${src}" width="20" height="20" alt="${alt}" style="display:block;width:20px;height:20px;border:0;outline:none;"></a></td>`;
+  const gap = w => `<td width="${w}" style="width:${w}px;${spacer}">&nbsp;</td>`;
+
+  return `<table cellpadding="0" cellspacing="0" border="0" width="640" bgcolor="#FFFFFF" style="width:640px;border-collapse:collapse;background-color:#FFFFFF;mso-table-lspace:0pt;mso-table-rspace:0pt;">
+<tr>
+<td width="247" height="124" valign="top" bgcolor="#FFFFFF" style="width:247px;height:124px;padding:40px 0 0 28px;">
+<a href="${CONFIG.WEBSITE_URL}" target="_blank" style="text-decoration:none;"><img src="${img.logo}" width="188" height="59" alt="Aladdin365" style="display:block;width:188px;height:59px;border:0;outline:none;"></a>
+</td>
+<td width="1" bgcolor="${COLORS.divider}" style="width:1px;padding:0;background-color:${COLORS.divider};${spacer}">&nbsp;</td>
+<td width="392" valign="top" bgcolor="#FFFFFF" style="width:392px;padding:0;">
+<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+<tr><td style="padding:11px 0 0 33px;${body}">${name}<br>${designation} | Aladdin365</td></tr>
+<tr><td style="padding:10px 0 0 33px;${body}">${phoneHtml}<br>${emailHtml}<br><a href="${CONFIG.WEBSITE_URL}" target="_blank" style="${link}">${CONFIG.WEBSITE_TEXT}</a></td></tr>
+</table>
+</td>
+</tr>
+<tr><td colspan="3" height="2" bgcolor="${COLORS.cyan}" style="height:2px;background-color:${COLORS.cyan};${spacer}">&nbsp;</td></tr>
+<tr>
+<td colspan="3" height="34" valign="middle" bgcolor="#FFFFFF" style="height:34px;padding:0;">
+<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr>
+${gap(28)}
+<td valign="middle" style="font-family:${FONT};font-size:11.5px;line-height:16px;font-weight:500;color:${COLORS.blue};white-space:nowrap;mso-line-height-rule:exactly;">CONNECTING THE TEXTILE &amp; APPAREL INDUSTRY</td>
+${gap(17)}
+<td width="1" height="20" bgcolor="${COLORS.greyLine}" style="width:1px;height:20px;background-color:${COLORS.greyLine};${spacer}">&nbsp;</td>
+${gap(20)}
+<td valign="middle" style="font-family:${FONT_LIGHT};font-size:12px;line-height:16px;font-weight:300;color:${COLORS.grey};white-space:nowrap;mso-line-height-rule:exactly;">Connect. Discover. Learn. Grow</td>
+${gap(21)}
+${icon(CONFIG.FACEBOOK, img.facebook, "Facebook")}
+${gap(12)}
+${icon(CONFIG.INSTAGRAM, img.instagram, "Instagram")}
+${gap(14)}
+${icon(CONFIG.LINKEDIN, img.linkedin, "LinkedIn")}
+</tr></table>
+</td>
+</tr>
+</table>`;
+}
+
+function readForm() {
+  const data = {};
+  for (const key in inputs) data[key] = inputs[key].value.trim();
+  return data;
+}
+
+function validate(data) {
+  const errors = {};
+  if (!data.name) errors.name = "Enter your name.";
+  if (!data.designation) errors.designation = "Enter your designation.";
+  if (!data.phone) errors.phone = "Enter your mobile number.";
+  else if (!/^\+?[\d\s\-()]{7,20}$/.test(data.phone)) errors.phone = "Use digits, spaces, + or - only.";
+  if (!data.email) errors.email = "Enter your work email.";
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) errors.email = "Enter a valid email address.";
+  return errors;
+}
+
+function render() {
+  const data = readForm();
+  const errors = validate(data);
+  for (const key in inputs) {
+    const show = touched[key] && errors[key];
+    inputs[key].setAttribute("aria-invalid", show ? "true" : "false");
+    el(key + "-err").textContent = show ? errors[key] : "";
+  }
+  el("preview").innerHTML = buildSignature(data, PREVIEW_IMAGES);
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+  return errors;
+}
+
+function setStatus(message, kind) {
+  el("status").textContent = message;
+  el("status").className = "status " + (kind || "");
+}
+
+function readyToCopy() {
+  const errors = render();
+  const keys = Object.keys(errors);
+  if (!keys.length) {
+    if (!imageBaseUrl().startsWith("https://")) {
+      setStatus("Images must load over https://. Open this page from its live website, or set IMAGE_BASE_URL.", "err");
+      return false;
+    }
+    return true;
+  }
+  for (const key in inputs) touched[key] = true;
+  render();
+  inputs[keys[0]].focus();
+  setStatus("Fill in all four details before copying.", "err");
+  return false;
+}
+
+function copyBySelection(html) {
+  const holder = document.createElement("div");
+  holder.style.cssText = "position:fixed;left:-9999px;top:0;background:#FFFFFF;";
+  holder.innerHTML = html;
+  document.body.appendChild(holder);
+  const range = document.createRange();
+  range.selectNodeContents(holder);
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) {}
+  selection.removeAllRanges();
+  holder.remove();
+  return ok;
+}
+
+async function copySignature() {
+  if (!readyToCopy()) return;
+  const data = readForm();
+  const html = buildSignature(data, hostedImages());
+  const text = `${data.name}\n${data.designation} | Aladdin365\n${data.phone}\n${data.email}\n${CONFIG.WEBSITE_TEXT}`;
+  const done = "Signature copied. Paste it into your Gmail or Outlook signature settings.";
+  try {
+    if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+      await navigator.clipboard.write([new ClipboardItem({
+        "text/html": new Blob([html], { type: "text/html" }),
+        "text/plain": new Blob([text], { type: "text/plain" })
+      })]);
+      setStatus(done, "ok");
+      return;
+    }
+  } catch (e) { /* use fallback */ }
+  if (copyBySelection(html)) setStatus(done, "ok");
+  else setStatus("Copying was blocked. Select the preview with your mouse and press Ctrl + C.", "err");
+}
+
+async function copyHtml() {
+  if (!readyToCopy()) return;
+  const html = buildSignature(readForm(), hostedImages());
+  try {
+    await navigator.clipboard.writeText(html);
+    setStatus("HTML code copied.", "ok");
+  } catch (e) {
+    const area = document.createElement("textarea");
+    area.value = html;
+    area.style.cssText = "position:fixed;left:-9999px;";
+    document.body.appendChild(area);
+    area.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e2) {}
+    area.remove();
+    setStatus(ok ? "HTML code copied." : "Copying was blocked by your browser.", ok ? "ok" : "err");
+  }
+}
+
+(function start() {
+  el("base-url").textContent = imageBaseUrl();
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (saved) for (const key in inputs) if (saved[key]) inputs[key].value = saved[key];
+  } catch (e) {}
+  for (const key in inputs) {
+    inputs[key].addEventListener("input", () => { setStatus(""); render(); });
+    inputs[key].addEventListener("blur", () => { touched[key] = true; render(); });
+  }
+  el("copy-sig").addEventListener("click", copySignature);
+  el("copy-html").addEventListener("click", copyHtml);
+  el("clear").addEventListener("click", () => {
+    for (const key in inputs) inputs[key].value = "";
+    touched = {};
+    setStatus("");
+    render();
+    inputs.name.focus();
+  });
+  render();
+})();
+</script>
+</body>
+</html>
